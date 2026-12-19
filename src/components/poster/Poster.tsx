@@ -21,7 +21,7 @@ function StatBlock({ cell, muted, text }: { cell: RenderedCell; muted: string; t
               x={x}
               y={labelY}
               fill={muted}
-              fontFamily={FONTS.body}
+              fontFamily={`${FONTS.body}, ${FONTS.arrow}`}
               fontSize={cell.labelSize}
               fontWeight={700}
               letterSpacing={cell.labelSize * 0.14}
@@ -32,7 +32,7 @@ function StatBlock({ cell, muted, text }: { cell: RenderedCell; muted: string; t
               x={x}
               y={labelY + cell.valueSize * 1.14}
               fill={text}
-              fontFamily={FONTS.body}
+              fontFamily={`${FONTS.body}, ${FONTS.arrow}`}
               fontSize={cell.valueSize}
               fontWeight={400}
               style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -63,7 +63,7 @@ function Cell({ cell, poster }: { cell: RenderedCell; poster: RenderedPoster }) 
           x={cell.rect.x}
           y={cell.titleY}
           fill={theme.text}
-          fontFamily={FONTS.display}
+          fontFamily={`${FONTS.display}, ${FONTS.arrow}`}
           fontSize={cell.titleSize}
           letterSpacing={cell.titleSize * 0.01}
         >
@@ -108,7 +108,7 @@ export function Poster({ model, svgRef, className }: PosterProps) {
               x={model.width / 2}
               y={model.header.y}
               fill={theme.text}
-              fontFamily={FONTS.display}
+              fontFamily={`${FONTS.display}, ${FONTS.arrow}`}
               fontSize={model.header.titleSize}
               textAnchor="middle"
               letterSpacing={model.header.titleSize * 0.015}
@@ -121,7 +121,7 @@ export function Poster({ model, svgRef, className }: PosterProps) {
               x={model.width / 2}
               y={model.header.y + model.header.subtitleSize * 2}
               fill={theme.muted}
-              fontFamily={FONTS.body}
+              fontFamily={`${FONTS.body}, ${FONTS.arrow}`}
               fontSize={model.header.subtitleSize}
               textAnchor="middle"
               letterSpacing={model.header.subtitleSize * 0.22}
@@ -141,7 +141,7 @@ export function Poster({ model, svgRef, className }: PosterProps) {
           x={model.width / 2}
           y={model.footer.y}
           fill={theme.muted}
-          fontFamily={FONTS.body}
+          fontFamily={`${FONTS.body}, ${FONTS.arrow}`}
           fontSize={model.footer.size}
           textAnchor="middle"
           letterSpacing={model.footer.size * 0.16}
