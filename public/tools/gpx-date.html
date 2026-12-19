@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPX date stamper</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  #drop { border: 2px dashed #999; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; }
+  #drop.over { background: #eef; border-color: #55f; }
+  .row { display: flex; gap: .75rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+  .row .name { flex: 1 1 200px; word-break: break-all; }
+  .row .note { color: #a40; font-size: .85rem; flex-basis: 100%; }
+  button { font: inherit; padding: .35rem .8rem; cursor: pointer; }
+  .bulk { margin: 1rem 0; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>GPX date stamper</h1>
+<p>Adds a date to GPX files that have no timestamps (e.g. Strava exports), so Route Posters can show it.
+Files never leave your browser.</p>
+
+<div id="drop">Drop .gpx files here, or click to choose<input id="file" type="file" accept=".gpx,application/gpx+xml,text/xml" multiple hidden></div>
+
+<div class="bulk" id="bulk" hidden>
+  <label>Set all to <input type="date" id="all"></label>
+  <button id="apply">Apply</button>
+  <button id="dlAll">Download all</button>
+</div>
+<div id="list"></div>
+
+<p><small>Only the first track point gets a timestamp (at 12:00 UTC, so the date can't slip a day), plus the
+file's metadata time. No fake durations or paces are invented, so the poster will show the date but no
+moving/elapsed time. A date in the filename (2024-05-12 or 20240512) is picked up automatically.</small></p>
+
+<script>
+const files = []; // {name, text, input, note}
+const $ = (id) => document.getElementById(id);
+
+$('drop').onclick = () => $('file').click();
+$('file').onchange = (e) => add(e.target.files);
+$('drop').ondragover = (e) => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = (e) => { e.preventDefault(); $('drop').classList.remove('over'); add(e.dataTransfer.files); };
+
+function guessDate(name) {
+  const m = name.match(/(20\d{2}|19\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
+}
+
+async function add(list) {
+  for (const f of list) {
+    const text = await f.text();
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    const pts = doc.getElementsByTagName('trkpt');
+    const row = document.createElement('div');
+    row.className = 'row';
+    const entry = { name: f.name, text };
+    row.innerHTML = '<span class="name"></span>';
+    row.firstChild.textContent = f.name;
+    if (doc.getElementsByTagName('parsererror').length || !pts.length) {
+      row.insertAdjacentHTML('beforeend', '<span class="note">Not a valid GPX track — skipped.</span>');
+    } else {
+      const hasTime = pts[0].getElementsByTagName('time').length > 0;
+      entry.input = Object.assign(document.createElement('input'), { type: 'date', value: guessDate(f.name) });
+      const btn = Object.assign(document.createElement('button'), { textContent: 'Download' });
+      btn.onclick = () => download(entry);
+      row.append(entry.input, btn);
+      if (hasTime) row.insertAdjacentHTML('beforeend', '<span class="note">This file already has timestamps; stamping will replace the first point\'s time.</span>');
+      files.push(entry);
+    }
+    $('list').append(row);
+  }
+  $('bulk').hidden = !files.length;
+}
+
+function stamp(entry) {
+  const date = entry.input.value;
+  if (!date) { entry.input.focus(); return null; }
+  const iso = `${date}T12:00:00Z`;
+  const doc = new DOMParser().parseFromString(entry.text, 'application/xml');
+  const gpx = doc.documentElement;
+  const ns = gpx.namespaceURI;
+  const setTime = (parent, before) => {
+    let t = [...parent.children].find((c) => c.localName === 'time');
+    if (!t) {
+      t = doc.createElementNS(ns, 'time');
+      before ? parent.insertBefore(t, before) : parent.appendChild(t);
+    }
+    t.textContent = iso;
+  };
+  // metadata/time
+  let meta = [...gpx.children].find((c) => c.localName === 'metadata');
+  if (!meta) { meta = doc.createElementNS(ns, 'metadata'); gpx.insertBefore(meta, gpx.firstChild); }
+  setTime(meta);
+  // first trkpt/time — schema order: ele, time, ...; place after ele if present
+  const pt = doc.getElementsByTagName('trkpt')[0];
+  const ele = [...pt.children].find((c) => c.localName === 'ele');
+  setTime(pt, ele ? ele.nextSibling : pt.firstChild);
+  const out = new XMLSerializer().serializeToString(doc);
+  return out.startsWith('<?xml') ? out : '<?xml version="1.0" encoding="UTF-8"?>\n' + out;
+}
+
+function download(entry) {
+  const out = stamp(entry);
+  if (!out) return;
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([out], { type: 'application/gpx+xml' })),
+    download: entry.name.replace(/\.gpx$/i, '') + '-dated.gpx',
+  });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$('apply').onclick = () => { if ($('all').value) files.forEach((f) => (f.input.value = $('all').value)); };
+$('dlAll').onclick = () => files.forEach((f, i) => setTimeout(() => download(f), i * 300));
+</script>
+</body>
+</html>
