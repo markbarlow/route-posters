@@ -131,7 +131,48 @@ export function ZoomView({ model, onClose }: Props) {
 
   const reset = () => setView(centered(1));
 
+  /** Zoom to an exact level about the middle of the window (the wheel zooms about the cursor). */
+  const zoomTo = (target: number) => {
+    setView((v) => {
+      if (!v) return v;
+      const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, target));
+      const k = next / v.scale;
+      const cx = size.w / 2;
+      const cy = size.h / 2;
+      return clamp({ scale: next, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k });
+    });
+  };
+
   const pct = view ? Math.round(view.scale * 100) : 100;
+  // While typing, show the draft; otherwise follow the live zoom level.
+  const [draft, setDraft] = useState<string | null>(null);
+  const cancelEdit = useRef(false);
+
+  const commitDraft = () => {
+    const n = parseInt(draft ?? '', 10);
+    setDraft(null);
+    if (Number.isFinite(n)) zoomTo(n / 100);
+  };
+
+  const onPctKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      commitDraft();
+      e.currentTarget.blur();
+    } else if (e.key === 'Escape') {
+      // First Esc abandons the edit; it must not also close the whole view.
+      e.stopPropagation();
+      cancelEdit.current = true;
+      setDraft(null);
+      e.currentTarget.blur();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const step = (e.shiftKey ? 50 : 10) * (e.key === 'ArrowUp' ? 1 : -1);
+      const base = parseInt(draft ?? '', 10);
+      const next = Math.min(MAX_SCALE * 100, Math.max(MIN_SCALE * 100, (Number.isFinite(base) ? base : pct) + step));
+      setDraft(String(next));
+      zoomTo(next / 100);
+    }
+  };
 
   return (
     <div
@@ -144,7 +185,9 @@ export function ZoomView({ model, onClose }: Props) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={() => (drag.current = null)}
-      onDoubleClick={reset}
+      onDoubleClick={(e) => {
+        if (!(e.target as HTMLElement).closest('.zoomview__hud')) reset();
+      }}
     >
       {view ? (
         <div
@@ -155,9 +198,25 @@ export function ZoomView({ model, onClose }: Props) {
         </div>
       ) : null}
       <div className="zoomview__hud">
-        <button type="button" className="zoomview__pct" onClick={reset} title="Reset zoom">
-          {pct}%
-        </button>
+        <label className="zoomview__pct" title="Type a zoom level (100–800%). Double-click the poster to fit.">
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="Zoom percentage"
+            value={draft ?? String(pct)}
+            onFocus={(e) => {
+              setDraft(String(pct));
+              e.currentTarget.select();
+            }}
+            onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, 3))}
+            onBlur={() => {
+              if (!cancelEdit.current && draft !== null) commitDraft();
+              cancelEdit.current = false;
+            }}
+            onKeyDown={onPctKeyDown}
+          />
+          %
+        </label>
         <button type="button" onClick={onClose} aria-label="Close zoomed view" title="Close (Esc)">
           ✕
         </button>

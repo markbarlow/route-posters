@@ -203,34 +203,10 @@ textarea {
   line-height: 0;
 }
 
-/* Zoom affordance: invisible until the poster is hovered, so the page stays clean. */
+/* Zoom affordance: just the zoom-in cursor, so the page stays clean. */
 .stage__frame {
   position: relative;
   cursor: zoom-in;
-}
-
-.stage__zoom {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  line-height: 0;
-  color: #fff;
-  background: rgba(20, 22, 26, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.stage__frame:hover .stage__zoom,
-.stage__zoom:focus-visible {
-  opacity: 1;
 }
 
 .zoomview {
@@ -273,6 +249,35 @@ textarea {
 
 .zoomview__hud:hover {
   opacity: 1;
+}
+
+.zoomview__pct {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--text);
+  background: rgba(35, 39, 47, 0.8);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: text;
+}
+
+.zoomview__pct:focus-within {
+  border-color: var(--accent);
+}
+
+.zoomview__pct input {
+  width: 3.2ch;
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
 }
 
 .zoomview__hud button {
