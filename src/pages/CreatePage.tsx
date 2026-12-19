@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Field, Poster } from '../types';
 import { Poster as PosterView } from '../components/poster/Poster';
+import { ZoomView } from '../components/poster/ZoomView';
 import { Panel } from '../components/editor/Panel';
 import { TemplatePicker } from '../components/editor/TemplatePicker';
 import { FieldToggles } from '../components/editor/FieldToggles';
@@ -41,12 +42,25 @@ export default function CreatePage() {
   const [project, setProject] = useState<Project>(() => loadProject());
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
   const [importing, setImporting] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     saveProject(project);
   }, [project]);
+
+  const isEmptyProject = project.poster.slots.length === 0;
+  useEffect(() => {
+    if (isEmptyProject) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key.toLowerCase() === 'z' && !e.metaKey && !e.ctrlKey && !e.altKey) setZoomOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isEmptyProject]);
 
   const activities = useMemo(() => activityMap(project.activities), [project.activities]);
   const model = useMemo(() => layoutPoster(project.poster, activities), [project.poster, activities]);
@@ -107,11 +121,32 @@ export default function CreatePage() {
               </p>
             </div>
           ) : (
-            <div className="stage__frame" style={{ aspectRatio: `${pageW} / ${pageH}` }}>
+            <div
+              className="stage__frame"
+              style={{ aspectRatio: `${pageW} / ${pageH}` }}
+              onClick={() => setZoomOpen(true)}
+            >
               <PosterView model={model} svgRef={svgRef} />
+              <button
+                type="button"
+                className="stage__zoom"
+                aria-label="Zoom poster preview"
+                title="Zoom (Z)"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoomOpen(true);
+                }}
+              >
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <circle cx="8.5" cy="8.5" r="5.5" />
+                  <path d="M12.6 12.6 17 17M8.5 6v5M6 8.5h5" />
+                </svg>
+              </button>
             </div>
           )}
         </main>
+
+        {zoomOpen && !isEmpty ? <ZoomView model={model} onClose={() => setZoomOpen(false)} /> : null}
 
         <aside className="sidebar">
           <Panel title={`Activities (${slotCount})`}>
