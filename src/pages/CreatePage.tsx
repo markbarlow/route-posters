@@ -127,21 +127,6 @@ export default function CreatePage() {
               onClick={() => setZoomOpen(true)}
             >
               <PosterView model={model} svgRef={svgRef} />
-              <button
-                type="button"
-                className="stage__zoom"
-                aria-label="Zoom poster preview"
-                title="Zoom (Z)"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setZoomOpen(true);
-                }}
-              >
-                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                  <circle cx="8.5" cy="8.5" r="5.5" />
-                  <path d="M12.6 12.6 17 17M8.5 6v5M6 8.5h5" />
-                </svg>
-              </button>
             </div>
           )}
         </main>
