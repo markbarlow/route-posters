@@ -75,6 +75,8 @@ export function getTheme(id: string): Theme {
 export const FONTS = {
   display: 'PosterDisplay',
   body: 'PosterBody',
+  /** Arrow-only face: Bebas and Inter are Latin subsets without U+2192. */
+  arrow: 'PosterArrow',
 } as const;
 
 /** Font assets, resolved against Vite's base path so they work under the Pages sub-path. */
@@ -87,6 +89,7 @@ export const FONT_FILES = [
     woff2: 'fonts/bebas-400.woff2',
     ttf: 'fonts/bebas-400.ttf',
   },
+  { family: FONTS.arrow, weight: 400, woff2: 'fonts/arrow-400.woff2', ttf: 'fonts/arrow-400.ttf' },
 ] as const;
 
 export const fontUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;

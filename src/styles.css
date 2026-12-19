@@ -20,6 +20,13 @@
   src: url('/fonts/bebas-400.woff2') format('woff2');
   font-display: swap;
 }
+@font-face {
+  font-family: 'PosterArrow';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/arrow-400.woff2') format('woff2');
+  font-display: swap;
+}
 
 :root {
   /* The editor chrome is deliberately quiet and dark: the poster is the only thing on screen
