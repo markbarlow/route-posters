@@ -3,37 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPX date stamper</title>
+<title>GPX date stamper · Route Posters</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <style>
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  h1 { font-size: 1.4rem; }
-  #drop { border: 2px dashed #999; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; }
-  #drop.over { background: #eef; border-color: #55f; }
-  .row { display: flex; gap: .75rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
-  .row .name { flex: 1 1 200px; word-break: break-all; }
-  .row .note { color: #a40; font-size: .85rem; flex-basis: 100%; }
-  button { font: inherit; padding: .35rem .8rem; cursor: pointer; }
-  .bulk { margin: 1rem 0; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
-  small { color: #666; }
+  /* Mirrors the site's design tokens (src/styles.css) so this standalone page reads as part of it. */
+  @font-face { font-family: 'PosterBody'; font-weight: 400; src: url('../fonts/inter-400.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'PosterBody'; font-weight: 700; src: url('../fonts/inter-700.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'PosterDisplay'; font-weight: 400; src: url('../fonts/bebas-400.woff2') format('woff2'); font-display: swap; }
+
+  :root {
+    --bg: #14161a; --surface: #1b1e24; --surface-raised: #23272f;
+    --border: #2f343d; --border-strong: #3d434e;
+    --text: #eef1f5; --text-muted: #99a1ae; --text-faint: #6b7280;
+    --accent: #fc5200; --accent-soft: rgba(252, 82, 0, 0.14); --danger: #ff6b6b;
+    --radius: 8px; --radius-sm: 5px;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+    --font-ui: 'PosterBody', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'PosterDisplay', 'PosterBody', sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+
+  .topbar { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--border); background: var(--surface); }
+  .topbar__brand { font-family: var(--font-display); font-size: 24px; letter-spacing: 0.04em; margin: 0; color: var(--text); text-decoration: none; }
+  .topbar__tag { color: var(--text-faint); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .topbar__spacer { flex: 1; }
+  .topbar__nav { display: flex; gap: var(--space-2); }
+  .topbar__link { padding: 6px 12px; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; }
+  .topbar__link:hover { background: var(--surface-raised); color: var(--text); }
+  @media (max-width: 620px) { .topbar { gap: var(--space-2); padding: var(--space-3) var(--space-4); } .topbar__tag { display: none; } }
+
+  main { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-5) 64px; }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: 44px; letter-spacing: 0.03em; line-height: 1.05; margin: 0 0 var(--space-3); }
+  .lede { color: var(--text-muted); font-size: 15px; line-height: 1.55; margin: 0 0 var(--space-5); max-width: 56ch; }
+
+  .dropzone { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; padding: var(--space-6) var(--space-4); border: 1.5px dashed var(--border-strong); border-radius: var(--radius); text-align: center; color: var(--text-muted); cursor: pointer; background: none; transition: border-color 0.12s ease, background 0.12s ease; }
+  .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .dropzone__hint { font-size: 12px; color: var(--text-faint); }
+
+  .bulk { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-5); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .bulk[hidden] { display: none; }
+  .bulk label { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); }
+  .bulk__spacer { flex: 1; }
+  #msg { color: var(--danger); font-size: 12px; flex-basis: 100%; }
+  #msg:empty { display: none; }
+
+  #list { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
+  .row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-raised); }
+  .row .name { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+  .row .note { flex-basis: 100%; }
+
+  input[type='date'] { padding: 7px 9px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); outline: none; }
+  input[type='date']:focus { border-color: var(--accent); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 8px 14px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease; }
+  .btn:hover { background: var(--border); border-color: var(--text-faint); }
+  .btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .btn--primary:hover { background: #e04900; border-color: #e04900; }
+  .row .btn { background: var(--surface); }
+  .row .btn:hover { background: var(--border); }
+
+  .note { font-size: 12px; color: var(--text-faint); line-height: 1.5; }
+  .note--warn { color: var(--danger); }
+  .fineprint { margin-top: var(--space-5); }
 </style>
 </head>
 <body>
-<h1>GPX date stamper</h1>
-<p>Adds a date to GPX files that have no timestamps (e.g. Strava exports), so Route Posters can show it.
-Files never leave your browser.</p>
+<header class="topbar">
+  <a class="topbar__brand" href="../">Route Posters</a>
+  <span class="topbar__tag">Print-ready art from your activities</span>
+  <span class="topbar__spacer"></span>
+  <nav class="topbar__nav">
+    <a class="topbar__link" href="../create">Create</a>
+    <a class="topbar__link" href="../samples">Samples</a>
+  </nav>
+</header>
 
-<div id="drop">Drop .gpx files here, or click to choose<input id="file" type="file" accept=".gpx,application/gpx+xml,text/xml" multiple hidden></div>
+<main>
+  <h1>GPX date stamper</h1>
+  <p class="lede">Adds a date to GPX files that have no timestamps, such as Strava exports, so Route Posters can show it on your poster. Your files never leave your browser.</p>
 
-<div class="bulk" id="bulk" hidden>
-  <label>Set all to <input type="date" id="all"></label>
-  <button id="apply">Apply</button>
-  <button id="dlAll">Download all</button>
-</div>
-<div id="list"></div>
+  <button type="button" class="dropzone" id="drop">
+    <strong>Drop .gpx files here, or click to choose</strong>
+    <span class="dropzone__hint">Add as many as you like</span>
+  </button>
+  <input id="file" type="file" accept=".gpx,application/gpx+xml,text/xml" multiple hidden>
 
-<p><small>Only the first track point gets a timestamp (at 12:00 UTC, so the date can't slip a day), plus the
-file's metadata time. No fake durations or paces are invented, so the poster will show the date but no
-moving/elapsed time. A date in the filename (2024-05-12 or 20240512) is picked up automatically.</small></p>
+  <div class="bulk" id="bulk" hidden>
+    <label>Set all to <input type="date" id="all"></label>
+    <button type="button" class="btn" id="apply">Apply</button>
+    <span class="bulk__spacer"></span>
+    <button type="button" class="btn btn--primary" id="dlAll">Download all (.zip)</button>
+    <span id="msg"></span>
+  </div>
+  <div id="list"></div>
+
+  <p class="note fineprint">Only the first track point gets a timestamp (at 12:00 UTC, so the date can't slip a day), plus the file's metadata time. No fake durations or paces are invented, so the poster will show the date but no moving or elapsed time. A date in the filename (2024-05-12 or 20240512) is picked up automatically.</p>
+</main>
 
 <script>
 const files = []; // {name, text, input, note}
@@ -61,11 +130,11 @@ async function add(list) {
     row.innerHTML = '<span class="name"></span>';
     row.firstChild.textContent = f.name;
     if (doc.getElementsByTagName('parsererror').length || !pts.length) {
-      row.insertAdjacentHTML('beforeend', '<span class="note">Not a valid GPX track — skipped.</span>');
+      row.insertAdjacentHTML('beforeend', '<span class="note note--warn">Not a valid GPX track — skipped.</span>');
     } else {
       const hasTime = pts[0].getElementsByTagName('time').length > 0;
       entry.input = Object.assign(document.createElement('input'), { type: 'date', value: guessDate(f.name) });
-      const btn = Object.assign(document.createElement('button'), { textContent: 'Download' });
+      const btn = Object.assign(document.createElement('button'), { textContent: 'Download', className: 'btn', type: 'button' });
       btn.onclick = () => download(entry);
       row.append(entry.input, btn);
       if (hasTime) row.insertAdjacentHTML('beforeend', '<span class="note">This file already has timestamps; stamping will replace the first point\'s time.</span>');
@@ -115,7 +184,60 @@ function download(entry) {
 }
 
 $('apply').onclick = () => { if ($('all').value) files.forEach((f) => (f.input.value = $('all').value)); };
-$('dlAll').onclick = () => files.forEach((f, i) => setTimeout(() => download(f), i * 300));
+// Browsers block or drop many simultaneous downloads, so bundle everything into one zip
+// (store-only, no compression needed for small text files).
+const crcTable = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(b) {
+  let c = 0xffffffff;
+  for (const x of b) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function makeZip(items) { // items: [{name, data: Uint8Array}]
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const { name, data } of items) {
+    const n = enc.encode(name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, n.length, true);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, n.length, true); c.setUint32(42, offset, true);
+    parts.push(h, n, data); central.push(c, n);
+    offset += 30 + n.length + data.length;
+  }
+  const cdSize = central.reduce((a, x) => a + x.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, items.length, true); end.setUint16(10, items.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
+$('dlAll').onclick = () => {
+  const enc = new TextEncoder(), items = [], used = new Set();
+  let skipped = 0;
+  for (const f of files) {
+    const out = stamp(f);
+    if (!out) { skipped++; continue; }
+    let name = f.name.replace(/\.gpx$/i, '') + '-dated.gpx', i = 2;
+    while (used.has(name)) name = f.name.replace(/\.gpx$/i, '') + `-dated-${i++}.gpx`;
+    used.add(name);
+    items.push({ name, data: enc.encode(out) });
+  }
+  $('msg').textContent = skipped ? `${skipped} file(s) have no date set and were left out.` : '';
+  if (!items.length) return;
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(makeZip(items)), download: 'dated-gpx-files.zip',
+  });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 </script>
 </body>
 </html>
