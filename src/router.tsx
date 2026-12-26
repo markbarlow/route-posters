@@ -69,9 +69,9 @@ export function useRoute(): Route {
 }
 
 const TITLES: Record<Route, string> = {
-  '/': 'Route Posters — print-ready art from your activities',
-  '/create': 'Create a poster — Route Posters',
-  '/samples': 'Samples — Route Posters',
+  '/': 'Route Posters – print-ready art from your activities',
+  '/create': 'Create a poster – Route Posters',
+  '/samples': 'Samples – Route Posters',
 };
 
 export function useDocumentTitle(route: Route): void {

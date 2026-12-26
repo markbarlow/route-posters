@@ -48,7 +48,7 @@ export function formatDistance(meters: number, units: Units): string {
 }
 
 export function formatElevation(meters: number | null, units: Units): string {
-  if (meters === null) return '—';
+  if (meters === null) return '–';
   return units === 'imperial'
     ? `${Math.round(meters / M_PER_FOOT).toLocaleString('en-US')} ft`
     : `${Math.round(meters).toLocaleString('en-US')} m`;
@@ -74,7 +74,7 @@ export function formatPace(
   units: Units,
   sportType: string,
 ): string {
-  if (meters <= 0 || seconds <= 0) return '—';
+  if (meters <= 0 || seconds <= 0) return '–';
   const style = paceStyleFor(sportType);
 
   if (style === 'speed') {

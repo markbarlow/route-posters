@@ -58,7 +58,7 @@ export function ExportPanel({
         <select id="dpi" value={dpi} onChange={(e) => setDpi(Number(e.target.value))}>
           {DPI_OPTIONS.map((d) => (
             <option key={d} value={d}>
-              {d} DPI{d === 300 ? ' — print' : ' — screen'}
+              {d} DPI{d === 300 ? ' – print' : ' – screen'}
             </option>
           ))}
         </select>
@@ -124,7 +124,7 @@ export function ExportPanel({
       ) : null}
 
       <p className="note">
-        PDF keeps routes and text as vectors, so it stays sharp at any size — use it for a print
+        PDF keeps routes and text as vectors, so it stays sharp at any size – use it for a print
         shop. PNG is the one to share.
       </p>
     </>

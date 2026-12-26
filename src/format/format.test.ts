@@ -50,8 +50,8 @@ describe('formatPace', () => {
   });
 
   it('returns a dash rather than Infinity when there is no distance or time', () => {
-    expect(formatPace(0, 100, 'metric', 'Run')).toBe('—');
-    expect(formatPace(100, 0, 'metric', 'Run')).toBe('—');
+    expect(formatPace(0, 100, 'metric', 'Run')).toBe('–');
+    expect(formatPace(100, 0, 'metric', 'Run')).toBe('–');
   });
 });
 
@@ -75,7 +75,7 @@ describe('formatElevation', () => {
   });
 
   it('shows a dash when the file carried no elevation', () => {
-    expect(formatElevation(null, 'metric')).toBe('—');
+    expect(formatElevation(null, 'metric')).toBe('–');
   });
 });
 
@@ -102,6 +102,6 @@ describe('formatDate', () => {
   });
 
   it('handles a missing date', () => {
-    expect(formatDate(null)).toBe('—');
+    expect(formatDate(null)).toBe('–');
   });
 });

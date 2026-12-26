@@ -29,7 +29,7 @@ export type DateStyle = 'long' | 'short' | 'numeric' | 'monthYear' | 'year';
 
 export function formatDate(iso: string | null, style: DateStyle = 'long'): string {
   const p = parts(iso);
-  if (!p) return '—';
+  if (!p) return '–';
   const month = MONTHS[p.m - 1] ?? '';
   switch (style) {
     case 'short':

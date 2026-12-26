@@ -89,7 +89,7 @@ export default function CreatePage() {
 
       const notes: string[] = [];
       if (parsed.length > 0) notes.push(`Added ${Math.min(parsed.length, remaining)}.`);
-      if (overflow > 0) notes.push(`${overflow} skipped — ten is the maximum.`);
+      if (overflow > 0) notes.push(`${overflow} skipped – ten is the maximum.`);
       for (const e of errors) notes.push(`${e.filename}: ${e.message}`);
       setStatus(
         notes.length > 0
@@ -229,8 +229,8 @@ export default function CreatePage() {
                 value={project.poster.units}
                 onChange={(e) => patchPoster({ units: e.target.value as Poster['units'] })}
               >
-                <option value="metric">Metric — km</option>
-                <option value="imperial">Imperial — miles</option>
+                <option value="metric">Metric – km</option>
+                <option value="imperial">Imperial – miles</option>
               </select>
             </div>
 
