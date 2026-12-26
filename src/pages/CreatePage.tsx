@@ -264,6 +264,16 @@ export default function CreatePage() {
               value={globalFields}
               onChange={(fields: Field[]) => setProject((p) => setFieldsOnAllSlots(p, fields))}
             />
+            <p className="note">
+              Missing dates?{' '}
+              <a
+                href={`${import.meta.env.BASE_URL}tools/gpx-date.html`}
+                target="_blank"
+                rel="noopener"
+              >
+                Add date timestamps to your GPX files
+              </a>
+            </p>
           </Panel>
 
           <Panel title="Heading &amp; footer">
