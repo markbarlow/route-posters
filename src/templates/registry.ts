@@ -42,7 +42,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'triptych',
     name: 'Triptych',
-    description: 'Three routes in a row — a classic gallery hang.',
+    description: 'Three routes in a row – a classic gallery hang.',
     slots: 3,
     minSlots: 3,
     maxSlots: 3,
@@ -82,7 +82,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'nine',
     name: 'Nine',
-    description: 'A three-by-three grid — the year-in-runs wall piece.',
+    description: 'A three-by-three grid – the year-in-runs wall piece.',
     slots: 9,
     minSlots: 9,
     maxSlots: 9,

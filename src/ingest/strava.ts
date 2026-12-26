@@ -112,7 +112,7 @@ async function call<T>(path: string, tokens: TokenProvider): Promise<T> {
 
   if (res.status === 404) {
     throw new Error(
-      'Strava could not find that activity. The API only returns your own activities — ' +
+      'Strava could not find that activity. The API only returns your own activities – ' +
         "another athlete's activity cannot be imported, even if it is public.",
     );
   }

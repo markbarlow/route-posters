@@ -130,7 +130,7 @@ async function add(list) {
     row.innerHTML = '<span class="name"></span>';
     row.firstChild.textContent = f.name;
     if (doc.getElementsByTagName('parsererror').length || !pts.length) {
-      row.insertAdjacentHTML('beforeend', '<span class="note note--warn">Not a valid GPX track — skipped.</span>');
+      row.insertAdjacentHTML('beforeend', '<span class="note note--warn">Not a valid GPX track – skipped.</span>');
     } else {
       const hasTime = pts[0].getElementsByTagName('time').length > 0;
       entry.input = Object.assign(document.createElement('input'), { type: 'date', value: guessDate(f.name) });

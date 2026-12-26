@@ -49,7 +49,7 @@ export const SPLASH_POSTERS: ShowcaseItem[] = [
     image: 'splash-1.png',
     title: 'Going the distance',
     description:
-      'Nine marathon routes — London, Barcelona, Berlin and more — in a three-by-three grid, '
+      'Nine marathon routes – London, Barcelona, Berlin and more – in a three-by-three grid, '
       + 'white on near-black.',
     preset: {
       templateId: 'nine',

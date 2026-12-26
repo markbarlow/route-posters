@@ -124,7 +124,7 @@ export async function exportPng(
 
     throw new Error(
       'This poster is too large for your browser to rasterise. Try a smaller paper size, or ' +
-        'export the PDF instead — it has no resolution limit.',
+        'export the PDF instead – it has no resolution limit.',
     );
   } finally {
     URL.revokeObjectURL(url);
