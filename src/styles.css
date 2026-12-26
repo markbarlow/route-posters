@@ -960,6 +960,15 @@ textarea:focus {
   line-height: 1.5;
 }
 
+.note a {
+  color: var(--text-muted);
+  text-underline-offset: 2px;
+}
+
+.note a:hover {
+  color: var(--text);
+}
+
 .note--warn {
   color: var(--danger);
 }
